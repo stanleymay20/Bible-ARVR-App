@@ -1,3 +1,5 @@
+'use strict';
+
 /**
  * Bible data access layer — verse lookup, navigation, and search.
  */
@@ -19,7 +21,10 @@ const BOOKS = [
   'Jude', 'Revelation'
 ];
 
-const TESTAMENT_SPLIT = 39; // first 39 books are Old Testament
+// Old Testament occupies the first 39 books of the canon.
+const TESTAMENT_SPLIT = 39;
+
+const MAX_SEARCH_QUERY_LENGTH = 200;
 
 class BibleData {
   constructor(data = {}) {
@@ -76,6 +81,9 @@ class BibleData {
     if (!query || typeof query !== 'string') {
       throw new Error('Search query must be a non-empty string');
     }
+    if (query.length > MAX_SEARCH_QUERY_LENGTH) {
+      throw new Error(`Search query must not exceed ${MAX_SEARCH_QUERY_LENGTH} characters`);
+    }
     const term = query.toLowerCase().trim();
     const results = [];
 
@@ -103,4 +111,4 @@ class BibleData {
   }
 }
 
-module.exports = { BibleData, BOOKS };
+module.exports = { BibleData, BOOKS, MAX_SEARCH_QUERY_LENGTH };

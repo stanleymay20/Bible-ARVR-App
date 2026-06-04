@@ -1,4 +1,4 @@
-const { Leaderboard, POINTS } = require('../leaderboard');
+const { Leaderboard, POINTS, MAX_USER_ID_LENGTH, MAX_NAME_LENGTH } = require('../leaderboard');
 
 describe('Leaderboard', () => {
   let lb;
@@ -32,8 +32,18 @@ describe('Leaderboard', () => {
       expect(() => lb.addUser('', 'Alice')).toThrow('User ID');
     });
 
+    it('throws when user id exceeds the max length', () => {
+      const longId = 'a'.repeat(MAX_USER_ID_LENGTH + 1);
+      expect(() => lb.addUser(longId, 'Alice')).toThrow(`${MAX_USER_ID_LENGTH} characters`);
+    });
+
     it('throws for an empty name', () => {
       expect(() => lb.addUser('alice', '')).toThrow('Name');
+    });
+
+    it('throws when name exceeds the max length', () => {
+      const longName = 'a'.repeat(MAX_NAME_LENGTH + 1);
+      expect(() => lb.addUser('alice', longName)).toThrow(`${MAX_NAME_LENGTH} characters`);
     });
   });
 
@@ -183,6 +193,14 @@ describe('Leaderboard', () => {
 
     it('throws for a non-string date', () => {
       expect(() => lb.recordActivity('alice', 20240101)).toThrow('YYYY-MM-DD');
+    });
+
+    it('throws for a date that passes the regex but is not a real calendar date', () => {
+      expect(() => lb.recordActivity('alice', '2024-13-01')).toThrow('not a valid calendar date');
+    });
+
+    it('throws for a date with an impossible day', () => {
+      expect(() => lb.recordActivity('alice', '2024-02-30')).toThrow('not a valid calendar date');
     });
   });
 

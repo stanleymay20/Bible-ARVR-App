@@ -1,3 +1,5 @@
+'use strict';
+
 /**
  * Leaderboard and buddy system — user scores, reading streaks, and rankings.
  */
@@ -9,6 +11,9 @@ const POINTS = {
   BOOKMARK_ADDED: 2,
   STREAK_BONUS: 10, // awarded per day when a streak extends
 };
+
+const MAX_USER_ID_LENGTH = 64;
+const MAX_NAME_LENGTH = 100;
 
 class Leaderboard {
   constructor() {
@@ -22,6 +27,9 @@ class Leaderboard {
     this._assertValidId(userId);
     if (!name || typeof name !== 'string') {
       throw new Error('Name must be a non-empty string');
+    }
+    if (name.length > MAX_NAME_LENGTH) {
+      throw new Error(`Name must not exceed ${MAX_NAME_LENGTH} characters`);
     }
     if (this._users.has(userId)) {
       throw new Error(`User "${userId}" already exists`);
@@ -162,6 +170,9 @@ class Leaderboard {
     if (!userId || typeof userId !== 'string') {
       throw new Error('User ID must be a non-empty string');
     }
+    if (userId.length > MAX_USER_ID_LENGTH) {
+      throw new Error(`User ID must not exceed ${MAX_USER_ID_LENGTH} characters`);
+    }
   }
 
   _assertExists(userId) {
@@ -175,6 +186,16 @@ class Leaderboard {
     if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
       throw new Error('Date must be a string in YYYY-MM-DD format');
     }
+    // Verify the date is a real calendar date using UTC rollover detection.
+    const [year, month, day] = dateStr.split('-').map(Number);
+    const d = new Date(Date.UTC(year, month - 1, day));
+    if (
+      d.getUTCFullYear() !== year ||
+      d.getUTCMonth() + 1 !== month ||
+      d.getUTCDate() !== day
+    ) {
+      throw new Error(`"${dateStr}" is not a valid calendar date`);
+    }
   }
 
   _isNextDay(prevDate, nextDate) {
@@ -185,4 +206,4 @@ class Leaderboard {
   }
 }
 
-module.exports = { Leaderboard, POINTS };
+module.exports = { Leaderboard, POINTS, MAX_USER_ID_LENGTH, MAX_NAME_LENGTH };

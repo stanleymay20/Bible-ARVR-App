@@ -1,11 +1,15 @@
+'use strict';
+
 /**
  * User state management — bookmarks, reading progress, and session tracking.
  */
 
+const MAX_NOTE_LENGTH = 500;
+
 class UserState {
   constructor() {
     this._bookmarks = new Map(); // key: "Book chapter:verse"
-    this._readingProgress = {}; // { [book]: lastChapterRead }
+    this._readingProgress = new Map(); // Map<book, lastChapterRead> — avoids prototype-key leaks
     this._currentVerse = null;
     this._readingHistory = [];
   }
@@ -14,6 +18,12 @@ class UserState {
 
   addBookmark(book, chapter, verse, note = '') {
     this._validateRef(book, chapter, verse);
+    if (typeof note !== 'string') {
+      throw new Error('Note must be a string');
+    }
+    if (note.length > MAX_NOTE_LENGTH) {
+      throw new Error(`Note must not exceed ${MAX_NOTE_LENGTH} characters`);
+    }
     const key = this._refKey(book, chapter, verse);
     if (this._bookmarks.has(key)) {
       throw new Error(`Verse ${key} is already bookmarked`);
@@ -51,18 +61,18 @@ class UserState {
     if (!Number.isInteger(chapter) || chapter < 1) {
       throw new Error('Chapter must be a positive integer');
     }
-    const prev = this._readingProgress[book] ?? 0;
+    const prev = this._readingProgress.get(book) ?? 0;
     if (chapter > prev) {
-      this._readingProgress[book] = chapter;
+      this._readingProgress.set(book, chapter);
     }
   }
 
   getProgress(book) {
-    return this._readingProgress[book] ?? 0;
+    return this._readingProgress.get(book) ?? 0;
   }
 
   getAllProgress() {
-    return { ...this._readingProgress };
+    return Object.fromEntries(this._readingProgress);
   }
 
   // ── Current Verse & History ──────────────────────────────────────────────
@@ -101,4 +111,4 @@ class UserState {
   }
 }
 
-module.exports = { UserState };
+module.exports = { UserState, MAX_NOTE_LENGTH };

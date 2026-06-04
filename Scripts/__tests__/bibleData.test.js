@@ -1,4 +1,4 @@
-const { BibleData, BOOKS } = require('../bibleData');
+const { BibleData, MAX_SEARCH_QUERY_LENGTH } = require('../bibleData');
 
 const SAMPLE_DATA = {
   Genesis: {
@@ -23,6 +23,12 @@ describe('BibleData', () => {
 
   beforeEach(() => {
     bible = new BibleData(SAMPLE_DATA);
+  });
+
+  it('constructs with no arguments (empty data)', () => {
+    const empty = new BibleData();
+    expect(empty.getBookList()).toHaveLength(66);
+    expect(empty.getVerse('Genesis', 1, 1)).toBeNull();
   });
 
   // ── Book list & validation ──────────────────────────────────────────────
@@ -145,6 +151,14 @@ describe('BibleData', () => {
     it('throws for an invalid book', () => {
       expect(() => bible.getChapter('Hezekiah', 1)).toThrow('Unknown book');
     });
+
+    it('throws for a non-integer chapter', () => {
+      expect(() => bible.getChapter('Genesis', 1.5)).toThrow('Chapter');
+    });
+
+    it('throws for a zero chapter number', () => {
+      expect(() => bible.getChapter('Genesis', 0)).toThrow('Chapter');
+    });
   });
 
   // ── search ──────────────────────────────────────────────────────────────
@@ -183,6 +197,11 @@ describe('BibleData', () => {
 
     it('throws for an empty string query', () => {
       expect(() => bible.search('')).toThrow('query');
+    });
+
+    it('throws when query exceeds the max length', () => {
+      const long = 'a'.repeat(MAX_SEARCH_QUERY_LENGTH + 1);
+      expect(() => bible.search(long)).toThrow(`${MAX_SEARCH_QUERY_LENGTH} characters`);
     });
   });
 

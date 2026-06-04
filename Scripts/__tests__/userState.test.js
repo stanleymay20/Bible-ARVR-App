@@ -1,4 +1,4 @@
-const { UserState } = require('../userState');
+const { UserState, MAX_NOTE_LENGTH } = require('../userState');
 
 describe('UserState', () => {
   let state;
@@ -37,6 +37,15 @@ describe('UserState', () => {
 
     it('throws for an empty book name', () => {
       expect(() => state.addBookmark('', 3, 16)).toThrow('Book');
+    });
+
+    it('throws when note is not a string', () => {
+      expect(() => state.addBookmark('John', 3, 16, 42)).toThrow('Note must be a string');
+    });
+
+    it('throws when note exceeds the max length', () => {
+      const long = 'x'.repeat(MAX_NOTE_LENGTH + 1);
+      expect(() => state.addBookmark('John', 3, 16, long)).toThrow(`${MAX_NOTE_LENGTH} characters`);
     });
   });
 

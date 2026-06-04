@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: Unit Tests & Coverage
@@ -27,8 +31,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Security audit
+        run: npm audit --audit-level=high
+
+      - name: Lint
+        run: npm run lint
+
       - name: Run tests with coverage
-        run: npm run test:coverage
+        run: npm run test:ci
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
